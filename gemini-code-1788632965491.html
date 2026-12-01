@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>B.L.A.C.C. Corporation - 4 Year Progress Flyers</title>
+<!-- Include html2pdf.js Bundle via CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    margin: 0;
+    padding: 20px;
+    background-color: #f1f5f9;
+  }
+
+  .action-bar {
+    max-width: 210mm;
+    margin: 0 auto 20px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .btn {
+    background-color: #0f172a;
+    color: #ffffff;
+    border: none;
+    padding: 12px 24px;
+    font-size: 11pt;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .btn:hover {
+    background-color: #2563eb;
+  }
+
+  /* Printable Container */
+  #flyers-container {
+    max-width: 210mm;
+    margin: 0 auto;
+  }
+
+  /* Individual Flyer Page */
+  .flyer {
+    page-break-after: always;
+    break-after: page;
+    height: 268mm;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    padding: 24px 28px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Header Section */
+  .header {
+    border-bottom: 3px solid #0f172a;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+
+  .badge {
+    display: inline-block;
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-size: 10pt;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .badge.gold { background-color: #d97706; color: #ffffff; }
+  .badge.blue { background-color: #2563eb; color: #ffffff; }
+  .badge.teal { background-color: #0d9488; color: #ffffff; }
+  .badge.indigo { background-color: #4f46e5; color: #ffffff; }
+  .badge.purple { background-color: #7c3aed; color: #ffffff; }
+
+  .title {
+    font-size: 22pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 4px 0 2px 0;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    font-size: 12pt;
+    font-weight: 600;
+    color: #475569;
+    margin: 0;
+  }
+
+  /* Quote Box */
+  .quote-box {
+    background-color: #f1f5f9;
+    border-left: 5px solid #0f172a;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .quote-box.gold { border-left-color: #d97706; background-color: #fffbebfb; }
+  .quote-box.blue { border-left-color: #2563eb; background-color: #eff6ff; }
+  .quote-box.teal { border-left-color: #0d9488; background-color: #f0fdf4; }
+  .quote-box.indigo { border-left-color: #4f46e5; background-color: #eef2ff; }
+  .quote-box.purple { border-left-color: #7c3aed; background-color: #f5f3ff; }
+
+  .quote-text {
+    font-size: 11pt;
+    font-style: italic;
+    color: #334155;
+    margin: 0 0 4px 0;
+    line-height: 1.4;
+  }
+
+  .quote-author {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+    text-align: right;
+  }
+
+  /* Content Elements */
+  .section-title {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 2px solid #cbd5e1;
+    padding-bottom: 4px;
+    margin-top: 0;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+  }
+
+  .card-title { font-size: 11pt; font-weight: 700; color: #1e293b; margin: 0 0 4px 0; }
+  .card-desc { font-size: 9.5pt; color: #475569; margin: 0; line-height: 1.4; }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    margin-bottom: 16px;
+    font-size: 9.5pt;
+  }
+
+  table.data-table th {
+    background-color: #0f172a;
+    color: #ffffff;
+    text-align: left;
+    padding: 8px 12px;
+    font-weight: 600;
+  }
+
+  table.data-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+  }
+
+  table.data-table tr:nth-child(even) td { background-color: #f8fafc; }
+
+  .diagram-box {
+    background-color: #0f172a;
+    color: #38bdf8;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9.5pt;
+    padding: 14px;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .bullet-list {
+    margin: 0 0 12px 0;
+    padding-left: 18px;
+    font-size: 9.5pt;
+    color: #334155;
+    line-height: 1.5;
+  }
+
+  .bullet-list li { margin-bottom: 6px; }
+
+  .footer {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 12px;
+    margin-top: auto;
+    font-size: 8.5pt;
+    color: #64748b;
+    text-align: center;
+  }
+
+  .footer-bold { font-weight: 700; color: #0f172a; }
+</style>
+</head>
+<body>
+
+  <div class="action-bar">
+    <h2>B.L.A.C.C. Corporation Progress Series</h2>
+    <button class="btn" onclick="generatePDF()">Download 7-Flyer PDF</button>
+  </div>
+
+  <div id="flyers-container">
+
+    <!-- FLYER 1 -->
+    <div class="flyer">
+      <div>
+        <div class="header">
+          <span class="badge">Year 1 Retrospective</span>
+          <h1 class="title">The Foundation & Vision</h1>
+          <p class="subtitle">B.L.A.C.C. Corporation & Stevie W. Carpenter</p>
+        </div>
+        <div class="quote-box">
+          <p class="quote-text">"Empowerment begins when technical skills meet purposeful mentorship. We are building the bedrock for sustainable community autonomy."</p>
+          <p class="quote-author">— Stevie W. Carpenter, Founder & Executive Director</p>
+        </div>
+        <h2 class="section-title">Key Milestones & Growth</h2>
+        <ul class="bullet-list">
+          <li><strong>Establishment of B.L.A.C.C. Academy:</strong> Designed a workforce development model tailored to career advancement and vocational growth in California.</li>
+          <li><strong>Curriculum Architecture:</strong> Unveiled structured learning paths spanning technical trades, computer science, and STEM foundations.</li>
+          <li><strong>Community-First Strategy:</strong> Established grassroots partnerships with local small business networks across Southern California.</li>
+        </ul>
+        <h2 class="section-title">Operational Metrics (Year 1)</h2>
+        <table class="data-table">
+          <thead><tr><th>Core Program Area</th><th>Year 1 Milestone Achievement</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Core Programs Launched</strong></td><td>Workforce Immersion & Youth Mentorship Frameworks</td></tr>
+            <tr><td><strong>Weekly Commitment</strong></td><td>25-Hour Intensive Cohort Training Structure</td></tr>
+            <tr><td><strong>Regional Coverage</strong></td><td>Local Business & Educational Alliances Established</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer"><span class="footer-bold">B.L.A.C.C. Corporation</span> • Progress Series: Flyer 1 of 7</div>
+    </div>
+
+    <!-- FLYER 2 -->
+    <div class="flyer">
+      <div>
+        <div class="header">
+          <span class="badge gold">Year 2 Progress</span>
+          <h1 class="title">Workforce & Vocational Expansion</h1>
+          <p class="subtitle">Scaled Skills & Small Business Advisory</p>
+        </div>
+        <div class="quote-box gold">
+          <p class="quote-text">"Connecting raw technical talent with real regional commercial opportunity bridges the gap between training and true financial stability."</p>
+          <p class="quote-author">— Stevie W. Carpenter</p>
+        </div>
+        <h2 class="section-title">Strategic Initiatives Under Stevie W. Carpenter</h2>
+        <div class="card">
+          <p class="card-title">Technical Trade Integration</p>
+          <p class="card-desc">Conducted targeted industry research to integrate top regional technical trades into high-impact pathways.</p>
+        </div>
+        <div class="card">
+          <p class="card-title">Small Business Advisory Networks</p>
+          <p class="card-desc">Expanded collaborative programs connecting B.L.A.C.C. Corporation resources directly with local commercial partners.</p>
+        </div>
+        <h2 class="section-title" style="margin-top: 16px;">The Pathway Model</h2>
+        <div class="diagram-box">
+          [Grassroots Vision] ──> [Structured Curriculum]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+          [Direct Job Placement] <── [Enterprise Alliances]
+        </div>
+      </div>
+      <div class="footer"><span class="footer-bold">B.L.A.C.C. Corporation</span> • Progress Series: Flyer 2 of 7</div>
+    </div>
+
+    <!-- FLYER 3 -->
+    <div class="flyer">
+      <div>
+        <div class="header">
+          <span class="badge blue">Year 3 Growth</span>
+          <h1 class="title">The B.L.A.C.C. Connect Network</h1>
+          <p class="subtitle">Mentorship & Network Amplification</p>
+        </div>
+        <div class="quote-box blue">
+          <p class="quote-text">"Mentorship is not just instruction—it is the creation of a durable ecosystem where delegates and students lift each other up."</p>
+          <p class="quote-author">— Stevie W. Carpenter</p>
+        </div>
+        <h2 class="section-title">Program Highlights</h2>
+        <ul class="bullet-list">
+          <li><strong>B.L.A.C.C. Connect Delegates:</strong> Introduced a dedicated network of industry facilitators and mentors to guide students 1-on-1.</li>
+          <li><strong>Industry Partnerships:</strong> Scaled enterprise collaboration models to align learning directly with market demand.</li>
+        </ul>
+        <h2 class="section-title">Mentorship Architecture</h2>
+        <table class="data-table">
+          <thead><tr><th>Pillar</th><th>Delivery Method</th><th>Primary Objective</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1-on-1 Mentorship</strong></td><td>Dedicated Facilitators</td><td>Personalized skill development & career navigation</td></tr>
+            <tr><td><strong>Small Group Workshops</strong></td><td>Peer & Delegate Collaboration</td><td>Hands-on problem solving & practical trade mastery</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer"><span class="footer-bold">B.L.A.C.C. Corporation</span> • Progress Series: Flyer 3 of 7</div>
+    </div>
+
+    <!-- FLYER 4 -->
+    <div class="flyer">
+      <div>
+        <div class="header">
+          <span class="badge teal">Year 3 Innovation</span>
+          <h1 class="title">Artificial Support Engine (A.S.E.)</h1>
+          <p class="subtitle">Contextual Hardware & Software Breakthroughs</p>
+        </div>
+        <div class="quote-box teal">
+          <p class="quote-text">"By pairing real-time contextual observation with intelligent software loops, we empower individuals to interact with technology naturally."</p>
+          <p class="quote-author">— Stevie W. Carpenter, Software Architect</p>
+        </div>
+        <h2 class="section-title">Technical Leadership & Innovation</h2>
+        <div class="card">
+          <p class="card-title">Contextual Observation Engine</p>
+          <p class="card-desc">Speech-to-Intent processing loops designed for real-time situational assistance in high-complexity workflows.</p>
+        </div>
+        <div class="card">
+          <p class="card-title">Eye-Tracking & Spatial Computing</p>
+          <p class="card-desc">Integration of gaze-tracking APIs for multi-modal human-computer interaction and intent verification.</p>
+        </div>
+      </div>
+      <div class="footer"><span class="footer-bold">B.L.A.C.C. Corporation</span> • Progress Series: Flyer 4 of 7</div>
+    </div>
+
+    <!-- FLYER 5 -->
+    <div class="flyer">
+      <div>
+        <div class="header">
+          <span class="badge indigo">Year 4 Academics</span>
+          <h1 class="title">STEM & Academic Excellence</h1>
+          <p class="subtitle">A 36-Week Multidisciplinary Curriculum</p>
+        </div>
+        <div class="quote-box indigo">
+          <p class="quote-text">"True technical mastery requires a solid academic foundation across life sciences, mathematics, and software engineering."</p>
+          <p class="quote-author">— Stevie W. Carpenter</p>
+        </div>
+        <h2 class="section-title">Core Academic Modules</h2>
+        <ul class="bullet-list">
+          <li><strong>Biology & Environmental Systems:</strong> Comprehensive 36-week scope covering cellular mechanisms and systems biology.</li>
+          <li><strong>Applied Mathematics & Mechanics:</strong> Algebra and physics structured specifically for application in robotics and software engineering.</li>
+          <li><strong>Full-Stack Development:</strong> Web architecture, customized component design, and database interaction fundamentals.</li>
+        </ul>
+      </div>
+      <div class="footer"><span class="footer-bold">B.L.A.C.C. Corporation</span> • Progress Series: Flyer 5 of 7</div>
+    </div>
+
+    <!-- FLYER 6 -->
+    <div class="flyer">
+      <div>
+        <div class="header">
+          <span class="badge purple">Year 4 Technology</span>
+          <h1 class="title">Interactive Systems & Gamification</h1>
+          <p class="subtitle">Engaging Learners Through Custom Software Engine Design</p>
+        </div>
+        <div class="quote-box purple">
+          <p class="quote-text">"Interactive design transforms complex learning loops into engaging, highly retentive skill-building experiences."</p>
+          <p class="quote-author">— Stevie W. Carpenter</p>
+        </div>
+        <h2 class="section-title">Software Development Achievements</h2>
+        <div class="card">
+          <p class="card-title">Custom Simulation & Game Mechanics</p>
+          <p class="card-desc">Engineered bespoke interactive logic, state management systems, and simulation loops for educational trade engagement.</p>
+        </div>
+        <div class="card">
+          <p class="card-title">High-Control Front-End Development</p>
+          <p class="card-desc">Specialized in zero-dependency, individualized HTML/SVG grid structures and canvas elements for real-time rendering.</p>
+        </div>
+      </div>
+      <div class="footer"><span class="footer-bold">B.L.A.C.C. Corporation</span> • Progress Series: Flyer 6 of 7</div>
+    </div>
+
+    <!-- FLYER 7 -->
+    <div class="flyer">
+      <div>
+        <div class="header">
+          <span class="badge">4-Year Retrospective</span>
+          <h1 class="title">Four Years of Impact & Beyond</h1>
+          <p class="subtitle">Reflecting on Growth, Innovating for the Future</p>
+        </div>
+        <div class="quote-box">
+          <p class="quote-text">"Four years of building tools, training minds, and creating sustainable workforce pipelines. The foundation is set—now we scale."</p>
+          <p class="quote-author">— Stevie W. Carpenter</p>
+        </div>
+        <h2 class="section-title">4-Year Evolution Summary</h2>
+        <table class="data-table">
+          <thead><tr><th>Timeline</th><th>Strategic Focus</th><th>Primary Impact</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Year 1</strong></td><td>Foundation & Vision</td><td>B.L.A.C.C. Academy launched with 25-hr/wk cohorts</td></tr>
+            <tr><td><strong>Year 2</strong></td><td>Workforce Expansion</td><td>Regional trade alignment & small business advisory</td></tr>
+            <tr><td><strong>Year 3</strong></td><td>Network & Software</td><td>B.L.A.C.C. Connect & A.S.E. software system launch</td></tr>
+            <tr><td><strong>Year 4</strong></td><td>STEM & Innovation</td><td>36-week STEM curriculum & interactive systems integration</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer"><span class="footer-bold">B.L.A.C.C. Corporation</span> • Progress Series: Flyer 7 of 7</div>
+    </div>
+
+  </div>
+
+  <!-- JavaScript Rendering Function -->
+  <script>
+    function generatePDF() {
+      const element = document.getElementById('flyers-container');
+      const opt = {
+        margin:       [10, 10, 10, 10], // top, left, bottom, right in mm
+        filename:     'BLACC_Corporation_4Year_Progress_Flyers.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, logging: false, useCORS: true },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak:    { mode: ['css', 'legacy'] }
+      };
+
+      // Generate and save PDF using html2pdf.js Promise API
+      html2pdf().set(opt).from(element).save();
+    }
+  </script>
+</body>
+</html>
