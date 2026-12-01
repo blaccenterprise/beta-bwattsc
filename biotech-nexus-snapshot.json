@@ -1,0 +1,11 @@
+{
+  "exportedAt": "2026-10-29T16:20:29.252Z",
+  "colorProfile": "Ocean Blue",
+  "metrics": {
+    "heartRateBpm": 68,
+    "oxygenPercent": 100,
+    "temperatureCelsius": 36.6,
+    "aiConfidencePercent": 97
+  },
+  "note": "Demonstration dashboard values, not medical readings."
+}
