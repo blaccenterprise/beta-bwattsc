@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <!-- This file has been downloaded from bootdey.com @bootdey on twitter -->
+    <!-- Licensed under the Bootdey Content License https://bootdey.com/license -->
+    <title>show hide top menu - Bootdey.com</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://netdna.bootstrapcdn.com/bootstrap/3.3.4/css/bootstrap.min.css" rel="stylesheet">
+    <style type="text/css">
+@import url('http://fonts.googleapis.com/css?family=Open+Sans:300,400italic,400,600');
+/* General */
+.sh-menu .fa{
+    margin-top:15px;    
+}
+
+.sh-content{
+    margin-top:-10px;    
+}
+
+.sh-item:hover{
+   opacity: 0.7;
+    cursor: pointer;
+    border-radius: 0px;
+  -webkit-transform: scale(1.2, 1.2);
+  -webkit-transition-timing-function: ease-out;
+                      -moz-transform: scale(1.2, 1.2);
+     -moz-transition-timing-function: ease-out;
+                       -ms-transform: scale(1.20, 1.20);
+      -ms-transition-timing-function: ease-out;
+
+         -webkit-transition-duration: 500ms;
+            -moz-transition-duration: 500ms;
+             -ms-transition-duration: 500ms; 
+}
+.sh-item:hover .fa{
+    color:#39bbdb;    
+}
+
+
+body {
+    color: #666666;
+    font-size: 13px;
+	line-height: 23px;
+	background: #fff;
+	border-top:3px solid #32c8de;
+	font-family: 'Open Sans', sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	color: #666;
+	font-family: 'Open Sans', sans-serif;
+	font-weight: 600;
+	margin: 2px 0px;
+	padding: 0px;
+}
+h1 {
+	font-size: 30px;
+	line-height: 45px;
+}
+h2 {
+	font-size: 25px;
+	line-height: 40px;
+}
+h3 {
+	font-size: 22px;
+	line-height: 37px;
+}
+h4 {
+	font-size: 18px;
+	line-height: 33px;
+}
+h5 {
+	font-size: 15px;
+	line-height: 30px;
+}
+h6 {
+	font-size: 13px;
+	line-height: 28px;
+}
+p {
+	margin: 2px 0px;
+	padding: 0px;
+	line-height:28px;
+	margin-bottom:5px;
+}
+a{
+	text-decoration: none;
+	color: #777;
+}
+a:hover{
+    text-decoration: none;  
+}
+
+.bg-lblue {
+  background-color: #32c8de !important;
+}
+.bg-blue {
+  background-color: #609cec !important;
+}
+
+
+.br-lblue {
+  border: 1px solid #32c8de;
+}
+.br-blue {
+  border: 1px solid #609cec;
+}
+
+
+/*sh menu */
+/*  head */
+.sh-menu .sh-head{
+	position:fixed;
+	width:100%;
+}
+/* Button */
+.sh-menu .sh-head a{
+	padding:5px 0px;
+	text-align:center;
+	color:#fff;
+	display:block;
+	width:70px;
+	margin:0 auto;
+	border-bottom-left-radius:3px;
+	border-bottom-right-radius:3px;
+	font-weight:600;
+	text-transform:uppercase;
+	border:1px solid rgba(0,0,0,0.05);
+	position:relative;
+	top:-4px;
+}
+/* content */
+.sh-menu .sh-content{
+	padding:50px 10px;
+	display:none;
+}
+/*  item */
+.sh-menu .sh-content .sh-item{
+	height:110px;
+	width:110px;
+	border-radius:100%;
+	margin:20px auto;
+	background:#fff;
+	text-align:center;
+	box-shadow:inset 0px 0px 15px rgba(0,0,0,0.3);
+	border:2px solid #fff;
+}
+@media(max-width:767px){
+	.sh-menu .sh-content .sh-item{
+		background: transparent;
+		height: 70px;
+		width: 70px;
+		box-shadow: none;
+		border:0px;
+	}
+	.sh-item h6 a{
+		color:#fff;
+	}
+}
+/* Image */
+.sh-menu .sh-content .sh-item  img{
+	max-width:40px;
+	margin:0 auto;
+	margin-top:20px;
+}
+    </style>
+</head>
+<body>
+<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
+<div class="row">
+        <!-- sh menu -->
+		<div class="sh-menu">
+			<!--  head -->
+			<div class="sh-head">
+				<!-- Button -->
+				<a href="#" class="bg-lblue">Menu</a>
+			</div>
+			<!--  content -->
+			<div class="sh-content bg-lblue">
+				<div class="container-fluid">
+					<div class="row">
+						<div class="col-md-2 col-sm-2 col-xs-4">
+							<!--  item -->
+							<div class="sh-item">
+								<!-- Image -->
+								<a href="#"><i class="fa fa-paint-brush fa-4x"></i></a>
+								<!-- Heading -->
+								<h6><a href="#">Brush</a></h6>
+							</div>
+						</div>
+						<div class="col-md-2 col-sm-2 col-xs-4">
+							<!-- UI iteme -->
+							<div class="sh-item">
+								<!-- Image -->
+								<a href="#"><i class="fa fa-weixin fa-4x"></i></a>
+								<!-- Heading -->
+								<h6><a href="#">Chat</a></h6>
+							</div>
+						</div>
+						<div class="col-md-2 col-sm-2 col-xs-4">
+							<div class="sh-item">
+								<a href="#"><i class="fa fa-area-chart fa-4x"></i></a>
+								<h6><a href="#">Crown</a></h6>
+							</div>
+						</div>
+						<div class="col-md-2 col-sm-2 col-xs-4">
+							<div class="sh-item">
+								<a href="#"><i class="fa fa-diamond fa-4x"></i></a>
+								<h6><a href="#">Diamond</a></h6>
+							</div>
+						</div>
+						<div class="col-md-2 col-sm-2 col-xs-4">
+							<div class="sh-item">
+								<a href="#"><i class="fa fa-map-marker fa-4x"></i></a>
+								<h6><a href="#">Location</a></h6>
+							</div>
+						</div>
+						<div class="col-md-2 col-sm-2 col-xs-4">
+							<div class="sh-item">
+								<a href="#"><i class="fa fa-search fa-4x"></i></a>
+								<h6><a href="#">Search</a></h6>
+							</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-2 col-sm-2 col-xs-4">
+							<!-- UI item -->
+							<div class="sh-item">
+								<!-- Image -->
+								<a href="#"><i class="fa fa-cogs fa-4x"></i></a>
+								<!-- Heading -->
+								<h6><a href="#">Setting</a></h6>
+							</div>
+						</div>
+						<div class="col-md-2 col-sm-2 col-xs-4">
+							<!-- UI item -->
+							<div class="sh-item">
+								<!--Image -->
+								<a href="#"><i class="fa fa-bars fa-4x"></i></a>
+								<!-- Heading -->
+								<h6><a href="#">Status</a></h6>
+							</div>
+						</div>
+						<div class="col-md-2 col-sm-2 col-xs-4">
+							<div class="sh-item">
+								<a href="#"><i class="fa fa-phone-square fa-4x"></i></a>
+								<h6><a href="#">Support</a></h6>
+							</div>
+						</div>
+						<div class="col-md-2 col-sm-2 col-xs-4">
+							<div class="sh-item">
+								<a href="#"><i class="fa fa-user fa-4x"></i></a>
+								<h6><a href="#">User</a></h6>
+							</div>
+						</div>
+						<div class="col-md-2 col-sm-2 col-xs-4">
+							<div class="sh-item">
+								<a href="#"><i class="fa fa-archive fa-4x"></i></a>
+								<h6><a href="#">Archive</a></h6>
+							</div>
+						</div>
+						<div class="col-md-2 col-sm-2 col-xs-4">
+							<div class="sh-item">
+								<a href="#"><i class="fa fa-book fa-4x"></i></a>
+								<h6><a href="#">Books</a></h6>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div><!-- /content -->
+		</div><!-- /sh menu -->
+</div>
+<script src="https://code.jquery.com/jquery-1.10.2.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script src="https://netdna.bootstrapcdn.com/bootstrap/3.3.4/js/bootstrap.min.js"></script>
+<script type="text/javascript">
+//Slideup and slidedown
+$(document).ready(function(){
+	$(".sh-head a").click(function(event){
+                        event.preventDefault();
+			/* Variable */
+			var content = $(".sh-content");
+			if(content.hasClass("open")){
+				content.removeClass("open");
+				content.slideUp(300);
+			}
+			else{
+				content.slideDown(300);
+				content.addClass("open");
+			}
+		});	
+	});
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"0982648f21b7499c83a555a3f57e966f","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

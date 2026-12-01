@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VegasPulse — 3-Mode Mobile Slots & Cashout Template</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Orbitron & Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+          },
+          colors: {
+            casino: {
+              bg: '#09090f',
+              card: '#131422',
+              panel: '#1b1d30',
+              gold: '#fbbf24',
+              goldDark: '#d97706',
+              neon: '#a855f7',
+              cyan: '#06b6d4',
+              emerald: '#10b981',
+            }
+          },
+          animation: {
+            'pulse-fast': 'pulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'bounce-short': 'bounce 0.6s ease-in-out 2',
+            'glow': 'glow 2s ease-in-out infinite alternate',
+          },
+          keyframes: {
+            glow: {
+              '0%': { boxShadow: '0 0 10px rgba(251, 191, 36, 0.3), inset 0 0 8px rgba(251, 191, 36, 0.2)' },
+              '100%': { boxShadow: '0 0 24px rgba(251, 191, 36, 0.7), inset 0 0 14px rgba(251, 191, 36, 0.4)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar & Mobile App Frame Utilities */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input {
+      user-select: text;
+    }
+    body {
+      background-color: #050508;
+      background-image: 
+        radial-gradient(circle at 20% 20%, rgba(168, 85, 247, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.1) 0%, transparent 45%);
+    }
+
+    /* Hide scrollbars inside mobile frame */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Slot Reel Blur & Spin Animations */
+    @keyframes reelBlurSpin {
+      0% { transform: translateY(-12%); filter: blur(2px); }
+      50% { transform: translateY(12%); filter: blur(3px); }
+      100% { transform: translateY(-12%); filter: blur(2px); }
+    }
+    .reel-spinning {
+      animation: reelBlurSpin 0.11s linear infinite;
+    }
+
+    @keyframes symbolPop {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .symbol-win {
+      animation: symbolPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Metallic Gold Button Gradient */
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
+      box-shadow: 0 4px 0 #78350f, 0 8px 20px rgba(245, 158, 11, 0.35);
+    }
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #78350f, 0 4px 10px rgba(245, 158, 11, 0.3);
+    }
+
+    /* High Roller Neon Purple Gradient */
+    .btn-highroller {
+      background: linear-gradient(180deg, #e879f9 0%, #a855f7 55%, #6b21a8 100%);
+      box-shadow: 0 4px 0 #4c1d95, 0 8px 20px rgba(168, 85, 247, 0.4);
+    }
+    .btn-highroller:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #4c1d95;
+    }
+
+    /* Bonus Frenzy Cyan/Emerald Gradient */
+    .btn-frenzy {
+      background: linear-gradient(180deg, #34d399 0%, #059669 55%, #065f46 100%);
+      box-shadow: 0 4px 0 #064e3b, 0 8px 20px rgba(16, 185, 129, 0.4);
+    }
+    .btn-frenzy:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #064e3b;
+    }
+
+    /* Payline SVG Overlay */
+    .payline-stroke {
+      stroke-dasharray: 400;
+      stroke-dashoffset: 400;
+      animation: drawLine 0.45s ease-out forwards;
+    }
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+  </style>
+</head>
+<body class="h-[100dvh] w-full overflow-hidden flex flex-col text-slate-100">
+
+  <!-- FULL-BLEED APP SHELL CONTAINER -->
+  <div id="app-shell" class="relative w-full h-full bg-casino-bg flex flex-col overflow-hidden">
+
+    <!-- APP HEADER: BRANDING, BALANCES & AUDIO TOGGLE -->
+    <header class="w-full px-4 pt-3 pb-2 bg-gradient-to-b from-casino-card to-casino-bg border-b border-white/5 z-10">
+      <div class="max-w-lg mx-auto w-full">
+        <div class="flex items-center justify-between mb-2.5">
+      <div class="flex items-center gap-1.5">
+        <span>5G</span>
+        <div class="w-5 h-2.5 border border-slate-400 rounded-[3px] p-[1px]">
+          <div class="w-full h-full bg-emerald-400 rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- APP HEADER: BRANDING, BALANCES & AUDIO TOGGLE -->
+    <header class="px-4 pt-3 pb-2 bg-gradient-to-b from-casino-card to-casino-bg border-b border-white/5 z-10">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+            <span class="text-slate-950 font-display font-black text-base">7</span>
+          </div>
+          <div>
+            <h1 class="font-display font-extrabold text-sm tracking-wider text-white leading-none">VEGAS<span class="text-amber-400">PULSE</span></h1>
+            <span class="text-[10px] text-slate-400 font-medium">3-Mode Arcade Slots</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Paytable Info Button -->
+          <button onclick="openModal('paytable-modal')" aria-label="Paytable & Rules" class="w-9 h-9 rounded-xl bg-casino-panel border border-white/10 flex items-center justify-center text-amber-400 hover:bg-white/10 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+          <!-- Sound Effects Toggle -->
+          <button id="sound-toggle-btn" onclick="toggleSound()" aria-label="Toggle Sound" class="w-9 h-9 rounded-xl bg-casino-panel border border-white/10 flex items-center justify-center text-emerald-400 hover:bg-white/10 transition active:scale-95">
+            <svg id="sound-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <svg id="sound-icon-off" class="w-4 h-4 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- DUAL BALANCE CARDS: PLAY BALANCE & WITHDRAWABLE WINNINGS -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="bg-casino-panel/90 border border-white/10 rounded-xl px-3 py-1.5 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Play Balance</div>
+            <div id="balance-display" class="font-display font-bold text-base text-white">$100.00</div>
+          </div>
+          <button onclick="addDemoFunds()" title="Reload Demo Credits" class="text-[10px] font-bold bg-white/10 hover:bg-white/20 text-amber-300 px-2 py-1 rounded-lg transition active:scale-95">
+            +TopUp
+          </button>
+        </div>
+
+        <button onclick="switchTab('wallet')" class="bg-gradient-to-r from-emerald-950/90 to-casino-panel border border-emerald-500/30 rounded-xl px-3 py-1.5 flex items-center justify-between text-left hover:border-emerald-400/60 transition active:scale-[0.98]">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold flex items-center gap-1">
+              Withdrawable
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+            </div>
+            <div id="withdrawable-display" class="font-display font-bold text-base text-emerald-300">$15.00</div>
+          </div>
+          <span class="text-[10px] font-bold bg-emerald-500 text-slate-950 px-2 py-1 rounded-lg shadow">
+            Cash Out
+          </span>
+        </button>
+      </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA (SWITCHES BETWEEN SLOTS VIEW AND WALLET VIEW) -->
+    <main class="flex-1 w-full max-w-lg mx-auto overflow-y-auto no-scrollbar flex flex-col justify-between relative">
+
+      <!-- ==================== TAB 1: SLOT MACHINE VIEW ==================== -->
+      <div id="view-slots" class="flex-1 flex flex-col justify-between px-4 py-2.5 gap-2">
+
+        <!-- THREE-MODE SELECTOR PILLS -->
+        <div>
+          <div class="grid grid-cols-3 gap-1.5 bg-casino-card p-1 rounded-2xl border border-white/10">
+            <button id="mode-btn-classic" onclick="setGameMode('classic')" class="mode-tab py-2 px-1.5 rounded-xl text-center transition-all duration-200 bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 font-bold shadow-md">
+              <div class="text-xs font-extrabold leading-tight">CLASSIC</div>
+              <div class="text-[9px] opacity-85 font-semibold">Steady 3x3</div>
+            </button>
+
+            <button id="mode-btn-highroller" onclick="setGameMode('highroller')" class="mode-tab py-2 px-1.5 rounded-xl text-center transition-all duration-200 text-slate-300 hover:bg-white/5">
+              <div class="text-xs font-extrabold leading-tight">HIGH-ROLLER</div>
+              <div class="text-[9px] text-purple-400 font-semibold">2x–5x Boost</div>
+            </button>
+
+            <button id="mode-btn-frenzy" onclick="setGameMode('frenzy')" class="mode-tab py-2 px-1.5 rounded-xl text-center transition-all duration-200 text-slate-300 hover:bg-white/5">
+              <div class="text-xs font-extrabold leading-tight">FRENZY</div>
+              <div class="text-[9px] text-emerald-400 font-semibold">Free Spins+</div>
+            </button>
+          </div>
+
+          <!-- MODE INFO & JACKPOT / FREE SPINS STATUS STRIP -->
+          <div id="mode-banner" class="mt-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between text-xs">
+            <span id="mode-desc" class="text-amber-200 font-medium">🍒 Classic 3x3 • 5 Paylines • Balanced Wins</span>
+            <span id="mode-badge" class="font-display font-bold text-amber-400 text-[11px]">MAX 50x</span>
+          </div>
+        </div>
+
+        <!-- SLOT REEL CABINET -->
+        <div id="slot-cabinet" class="relative rounded-3xl p-2.5 bg-gradient-to-b from-slate-800 via-casino-card to-slate-900 border-2 border-amber-500/40 shadow-[0_0_30px_rgba(251,191,36,0.15)] transition-all duration-300">
+          
+          <!-- Free Spins Active Overlay Pill -->
+          <div id="freespins-pill" class="hidden absolute -top-3 left-1/2 -translate-x-1/2 z-20 bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-display font-black text-[11px] px-3.5 py-0.5 rounded-full shadow-lg whitespace-nowrap">
+            FREE SPINS: <span id="freespins-count">0</span> LEFT (2x PAYS)
+          </div>
+
+          <!-- 3x3 REEL GRID -->
+          <div class="relative bg-[#07080d] rounded-2xl p-2 border border-white/10 overflow-hidden shadow-inner">
+            <!-- Payline SVG Highlights Layer -->
+            <svg id="payline-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20" viewBox="0 0 300 240" preserveAspectRatio="none"></svg>
+
+            <div id="reels-grid" class="grid grid-cols-3 gap-2 relative z-10">
+              <!-- 9 Cells generated/updated via JS (3 cols x 3 rows) -->
+              <div id="cell-0-0" class="reel-cell h-[72px] sm:h-[78px] rounded-xl bg-gradient-to-b from-casino-panel to-casino-card border border-white/5 flex flex-col items-center justify-center text-3xl sm:text-4xl shadow-inner">🍒</div>
+              <div id="cell-1-0" class="reel-cell h-[72px] sm:h-[78px] rounded-xl bg-gradient-to-b from-casino-panel to-casino-card border border-white/5 flex flex-col items-center justify-center text-3xl sm:text-4xl shadow-inner">🍋</div>
+              <div id="cell-2-0" class="reel-cell h-[72px] sm:h-[78px] rounded-xl bg-gradient-to-b from-casino-panel to-casino-card border border-white/5 flex flex-col items-center justify-center text-3xl sm:text-4xl shadow-inner">🍇</div>
+
+              <div id="cell-0-1" class="reel-cell h-[72px] sm:h-[78px] rounded-xl bg-gradient-to-b from-casino-panel to-casino-card border border-amber-500/20 flex flex-col items-center justify-center text-3xl sm:text-4xl shadow-inner">7️⃣</div>
+              <div id="cell-1-1" class="reel-cell h-[72px] sm:h-[78px] rounded-xl bg-gradient-to-b from-casino-panel to-casino-card border border-amber-500/20 flex flex-col items-center justify-center text-3xl sm:text-4xl shadow-inner">7️⃣</div>
+              <div id="cell-2-1" class="reel-cell h-[72px] sm:h-[78px] rounded-xl bg-gradient-to-b from-casino-panel to-casino-card border border-amber-500/20 flex flex-col items-center justify-center text-3xl sm:text-4xl shadow-inner">7️⃣</div>
+
+              <div id="cell-0-2" class="reel-cell h-[72px] sm:h-[78px] rounded-xl bg-gradient-to-b from-casino-panel to-casino-card border border-white/5 flex flex-col items-center justify-center text-3xl sm:text-4xl shadow-inner">🔔</div>
+              <div id="cell-1-2" class="reel-cell h-[72px] sm:h-[78px] rounded-xl bg-gradient-to-b from-casino-panel to-casino-card border border-white/5 flex flex-col items-center justify-center text-3xl sm:text-4xl shadow-inner">💎</div>
+              <div id="cell-2-2" class="reel-cell h-[72px] sm:h-[78px] rounded-xl bg-gradient-to-b from-casino-panel to-casino-card border border-white/5 flex flex-col items-center justify-center text-3xl sm:text-4xl shadow-inner">🍀</div>
+            </div>
+
+            <!-- Subtle Top & Bottom Cylinder Shadow Overlays -->
+            <div class="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-black/70 to-transparent z-10"></div>
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-black/70 to-transparent z-10"></div>
+          </div>
+
+          <!-- WIN / STATUS BANNER -->
+          <div id="win-banner" class="mt-2 h-10 rounded-xl bg-black/50 border border-white/10 flex items-center justify-center px-3 overflow-hidden">
+            <span id="win-message" class="text-xs sm:text-sm font-semibold text-slate-300 tracking-wide text-center">
+              Tap <span class="text-amber-400 font-bold">SPIN</span> to play 5 active paylines!
+            </span>
+          </div>
+        </div>
+
+        <!-- BET CONTROLS & PRIMARY SPIN ACTION -->
+        <div class="bg-casino-card border border-white/10 rounded-2xl p-2.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <!-- Bet Adjuster (- / +) -->
+            <div class="flex items-center bg-casino-bg border border-white/10 rounded-xl p-1 flex-1 justify-between">
+              <button id="bet-down-btn" onclick="changeBet(-1)" class="w-10 h-10 rounded-lg bg-casino-panel hover:bg-white/10 text-white font-bold text-lg flex items-center justify-center active:scale-90 transition">
+                −
+              </button>
+              <div class="text-center px-2">
+                <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Total Bet</div>
+                <div id="bet-display" class="font-display font-extrabold text-sm text-amber-400">$1.00</div>
+              </div>
+              <button id="bet-up-btn" onclick="changeBet(1)" class="w-10 h-10 rounded-lg bg-casino-panel hover:bg-white/10 text-white font-bold text-lg flex items-center justify-center active:scale-90 transition">
+                +
+              </button>
+            </div>
+
+            <!-- Max Bet Button -->
+            <button id="max-bet-btn" onclick="setMaxBet()" class="h-12 px-3.5 rounded-xl bg-casino-panel border border-amber-500/30 text-amber-300 font-display font-bold text-xs tracking-wider hover:bg-amber-500/10 active:scale-95 transition">
+              MAX<br/>BET
+            </button>
+          </div>
+
+          <!-- Primary Spin Button -->
+          <button id="spin-btn" onclick="handleSpin()" class="w-full h-14 rounded-2xl btn-gold text-slate-950 font-display font-black text-lg tracking-widest uppercase flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="spin-btn-text">SPIN</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: CASHOUT & WALLET VIEW ==================== -->
+      <div id="view-wallet" class="hidden flex-1 flex flex-col px-4 py-3 gap-3 overflow-y-auto no-scrollbar">
+        
+        <!-- Balance Summary Card -->
+        <div class="rounded-2xl p-4 bg-gradient-to-br from-emerald-900/50 via-casino-card to-casino-panel border border-emerald-500/30 shadow-lg">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold text-emerald-300 uppercase tracking-wider">Available for Cashout</span>
+            <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-semibold">Min $10.00</span>
+          </div>
+          <div id="wallet-withdrawable-big" class="font-display font-black text-3xl text-white mb-2">$15.00</div>
+          <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-white/10">
+            <span>Total Play Balance: <strong id="wallet-total-balance" class="text-slate-200">$100.00</strong></span>
+            <button onclick="transferPlayToWithdrawable()" class="text-amber-400 hover:underline font-semibold text-[11px]">
+              Convert Demo Wins →
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 1: Select Cashout Provider -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">1. Select Payout Method</label>
+          <div class="grid grid-cols-3 gap-2">
+            <!-- PayPal Card -->
+            <button type="button" id="provider-paypal" onclick="selectProvider('paypal')" class="provider-card p-2.5 rounded-2xl border-2 border-[#0070BA] bg-[#003087]/25 flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+              <div class="w-9 h-9 rounded-xl bg-[#0070BA] flex items-center justify-center text-white font-black text-lg shadow">
+                P
+              </div>
+              <span class="text-xs font-bold text-white">PayPal</span>
+              <span class="text-[9px] text-sky-300">Instant</span>
+            </button>
+
+            <!-- Cash App Card -->
+            <button type="button" id="provider-cashapp" onclick="selectProvider('cashapp')" class="provider-card p-2.5 rounded-2xl border border-white/10 bg-casino-card flex flex-col items-center justify-center gap-1.5 transition active:scale-95 hover:border-white/25">
+              <div class="w-9 h-9 rounded-xl bg-[#00D632] flex items-center justify-center text-slate-950 font-black text-lg shadow">
+                $
+              </div>
+              <span class="text-xs font-bold text-white">Cash App</span>
+              <span class="text-[9px] text-emerald-400">No Fee</span>
+            </button>
+
+            <!-- Venmo Card -->
+            <button type="button" id="provider-venmo" onclick="selectProvider('venmo')" class="provider-card p-2.5 rounded-2xl border border-white/10 bg-casino-card flex flex-col items-center justify-center gap-1.5 transition active:scale-95 hover:border-white/25">
+              <div class="w-9 h-9 rounded-xl bg-[#008CFF] flex items-center justify-center text-white font-black text-lg shadow">
+                V
+              </div>
+              <span class="text-xs font-bold text-white">Venmo</span>
+              <span class="text-[9px] text-blue-300">1–3 Mins</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Account Handle & Withdrawal Amount Form -->
+        <form id="cashout-form" onsubmit="submitCashout(event)" class="bg-casino-card border border-white/10 rounded-2xl p-3.5 space-y-3">
+          <div>
+            <label id="handle-label" for="payout-handle" class="block text-xs font-semibold text-slate-300 mb-1">PayPal Email Address</label>
+            <input id="payout-handle" type="email" required placeholder="player@example.com" class="w-full h-11 px-3.5 rounded-xl bg-casino-bg border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="payout-amount" class="text-xs font-semibold text-slate-300">Cashout Amount (USD)</label>
+              <button type="button" onclick="fillMaxCashout()" class="text-[11px] font-bold text-emerald-400 hover:underline">Max Available</button>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
+              <input id="payout-amount" type="number" step="0.01" min="10" required placeholder="10.00" class="w-full h-11 pl-8 pr-3.5 rounded-xl bg-casino-bg border border-white/15 font-display font-bold text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            </div>
+            <!-- Quick Amount Chips -->
+            <div class="grid grid-cols-4 gap-1.5 mt-2">
+              <button type="button" onclick="setQuickAmount(10)" class="py-1.5 rounded-lg bg-casino-panel hover:bg-white/10 text-xs font-bold text-slate-200 border border-white/5">$10</button>
+              <button type="button" onclick="setQuickAmount(25)" class="py-1.5 rounded-lg bg-casino-panel hover:bg-white/10 text-xs font-bold text-slate-200 border border-white/5">$25</button>
+              <button type="button" onclick="setQuickAmount(50)" class="py-1.5 rounded-lg bg-casino-panel hover:bg-white/10 text-xs font-bold text-slate-200 border border-white/5">$50</button>
+              <button type="button" onclick="setQuickAmount(100)" class="py-1.5 rounded-lg bg-casino-panel hover:bg-white/10 text-xs font-bold text-slate-200 border border-white/5">$100</button>
+            </div>
+          </div>
+
+          <!-- Feedback Alert Box -->
+          <div id="cashout-feedback" class="hidden rounded-xl p-2.5 text-xs font-medium"></div>
+
+          <button id="cashout-submit-btn" type="submit" class="w-full h-12 rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-600 text-slate-950 font-display font-extrabold text-sm tracking-wider uppercase shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition">
+            Request Simulated Payout
+          </button>
+        </form>
+
+        <!-- Transaction History -->
+        <div class="pb-2">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Recent Payout History</h3>
+            <span class="text-[10px] text-slate-500">Simulated Ledger</span>
+          </div>
+          <div id="tx-history-list" class="space-y-2">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- BOTTOM APP NAVIGATION + COMPLIANCE DISCLAIMER -->
+    <footer class="w-full bg-casino-card border-t border-white/10 z-20">
+      <div class="max-w-lg mx-auto grid grid-cols-2 px-4 pt-1.5 pb-1">
+        <button id="nav-slots" onclick="switchTab('slots')" class="flex flex-col items-center justify-center py-1 text-amber-400 transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-[11px] font-bold">Slots Lobby</span>
+        </button>
+
+        <button id="nav-wallet" onclick="switchTab('wallet')" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-200 transition relative">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span class="text-[11px] font-bold">Cashout & Wallet</span>
+        </button>
+      </div>
+
+      <!-- Developer / Legal Disclaimer Strip -->
+      <div class="px-3 py-1.5 bg-black/60 border-t border-white/5 text-[9.5px] leading-tight text-slate-400 text-center">
+        <strong class="text-amber-400/90">UI/UX PROTOTYPE ONLY:</strong> Simulated virtual currency & mock PayPal/Cash App/Venmo flows. Production real-money gaming requires gaming licenses, KYC/AML, & official APIs (e.g., PayPal Payouts API).
+      </div>
+    </footer>
+
+    <!-- ==================== MODAL 1: BONUS FRENZY PICK MINI-GAME ==================== -->
+    <div id="bonus-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-5">
+      <div class="w-full max-w-md bg-gradient-to-b from-emerald-950 to-casino-card border-2 border-emerald-400 rounded-3xl p-5 text-center shadow-[0_0_40px_rgba(16,185,129,0.4)]">
+        <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-display font-bold text-xs mb-2">
+          ⚡ BONUS FRENZY TRIGGERED! ⚡
+        </div>
+        <h2 class="font-display font-black text-xl text-white mb-1">PICK A MYSTERY VAULT</h2>
+        <p class="text-xs text-slate-300 mb-4">Tap one vault below to reveal an instant multiplier + <strong class="text-emerald-300">5 Free Spins</strong>!</p>
+
+        <div id="bonus-vaults" class="grid grid-cols-3 gap-2.5 mb-4">
+          <button onclick="pickBonusVault(0)" class="vault-btn h-24 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 font-display font-black text-2xl shadow-lg hover:scale-105 active:scale-95 transition flex flex-col items-center justify-center">
+            <span>🎁</span>
+            <span class="text-[10px] mt-1">VAULT 1</span>
+          </button>
+          <button onclick="pickBonusVault(1)" class="vault-btn h-24 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 font-display font-black text-2xl shadow-lg hover:scale-105 active:scale-95 transition flex flex-col items-center justify-center">
+            <span>🎁</span>
+            <span class="text-[10px] mt-1">VAULT 2</span>
+          </button>
+          <button onclick="pickBonusVault(2)" class="vault-btn h-24 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 font-display font-black text-2xl shadow-lg hover:scale-105 active:scale-95 transition flex flex-col items-center justify-center">
+            <span>🎁</span>
+            <span class="text-[10px] mt-1">VAULT 3</span>
+          </button>
+        </div>
+
+        <div id="bonus-result-box" class="hidden space-y-3">
+          <div id="bonus-result-text" class="text-sm font-bold text-amber-300"></div>
+          <button onclick="closeBonusModal()" class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-display font-black text-sm uppercase tracking-wider">
+            Start 5 Free Spins
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 2: PAYTABLE & MODE RULES ==================== -->
+    <div id="paytable-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-md max-h-[85%] bg-casino-card border border-white/15 rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-5 py-3.5 bg-casino-panel border-b border-white/10 flex items-center justify-between">
+          <h2 class="font-display font-bold text-sm text-amber-400 tracking-wider">PAYTABLE & 3 MODES</h2>
+          <button onclick="closeModal('paytable-modal')" class="w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center font-bold">✕</button>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-4 text-xs text-slate-300">
+          <div>
+            <h3 class="font-bold text-white mb-1.5">3-of-a-Kind Line Multipliers (5 Paylines)</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-casino-bg p-2 rounded-xl border border-white/5 flex justify-between"><span>7️⃣ 7️⃣ 7️⃣</span><strong class="text-amber-400">25x Bet</strong></div>
+              <div class="bg-casino-bg p-2 rounded-xl border border-white/5 flex justify-between"><span>💎 💎 💎</span><strong class="text-cyan-400">15x Bet</strong></div>
+              <div class="bg-casino-bg p-2 rounded-xl border border-white/5 flex justify-between"><span>🔔 🔔 🔔</span><strong class="text-amber-300">10x Bet</strong></div>
+              <div class="bg-casino-bg p-2 rounded-xl border border-white/5 flex justify-between"><span>🍀 🍀 🍀</span><strong class="text-emerald-400">6x Bet</strong></div>
+              <div class="bg-casino-bg p-2 rounded-xl border border-white/5 flex justify-between"><span>🍇 🍇 🍇</span><strong class="text-purple-300">4x Bet</strong></div>
+              <div class="bg-casino-bg p-2 rounded-xl border border-white/5 flex justify-between"><span>🍒 / 🍋</span><strong class="text-rose-300">3x Bet</strong></div>
+            </div>
+          </div>
+
+          <div class="space-y-2 border-t border-white/10 pt-3">
+            <h3 class="font-bold text-white">Game Mode Mechanics</h3>
+            <p><strong class="text-amber-400">1. Classic Mode:</strong> Bets from $0.50–$10.00. Standard 3x3 reel weights with frequent small-to-medium line hits.</p>
+            <p><strong class="text-purple-400">2. High-Roller Mode:</strong> Bets from $5.00–$50.00. Adds <strong>⚡2x, 🔥3x, 👑5x</strong> multiplier wilds that multiply any winning payline!</p>
+            <p><strong class="text-emerald-400">3. Bonus Frenzy Mode:</strong> Bets from $1.00–$20.00. Landing <strong>2+ 🎰 Scatter symbols</strong> triggers the Mystery Vault Pick + 5 Free Spins at 2x payouts.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC & AUDIO SYNTH ==================== -->
+  <script>
+    /**
+     * 1. STATE MANAGEMENT
+     */
+    const state = {
+      playBalance: 100.00,
+      withdrawableBalance: 15.00,
+      mode: 'classic', // 'classic' | 'highroller' | 'frenzy'
+      betIndex: 1,
+      isSpinning: false,
+      freeSpins: 0,
+      soundEnabled: true,
+      selectedProvider: 'paypal',
+      transactions: [
+        {
+          id: 'TX-9041',
+          provider: 'PayPal',
+          handle: 'alex.demo@email.com',
+          amount: 25.00,
+          status: 'Completed',
+          date: 'Yesterday, 8:14 PM'
+        },
+        {
+          id: 'TX-8992',
+          provider: 'Cash App',
+          handle: '$VegasPlayer99',
+          amount: 15.00,
+          status: 'Completed',
+          date: 'Nov 26, 2:40 PM'
+        }
+      ]
+    };
+
+    /**
+     * 2. THREE GAME MODES CONFIGURATION
+     */
+    const MODES = {
+      classic: {
+        name: 'Classic Mode',
+        bets: [0.50, 1.00, 2.00, 5.00, 10.00],
+        desc: '🍒 Classic 3x3 • 5 Paylines • Steady Wins',
+        badge: 'MAX 50x',
+        bannerClass: 'bg-amber-500/10 border-amber-500/25 text-amber-200',
+        cabinetBorder: 'border-amber-500/40 shadow-[0_0_30px_rgba(251,191,36,0.15)]',
+        btnClass: 'btn-gold text-slate-950',
+        symbols: ['🍒', '🍒', '🍋', '🍋', '🍇', '🍀', '🔔', '💎', '7️⃣'],
+      },
+      highroller: {
+        name: 'High-Roller Mode',
+        bets: [5.00, 10.00, 25.00, 50.00],
+        desc: '👑 High Stakes • 2x/3x/5x Multipliers Active',
+        badge: 'UP TO 250x',
+        bannerClass: 'bg-purple-500/15 border-purple-500/35 text-purple-200',
+        cabinetBorder: 'border-purple-500/50 shadow-[0_0_35px_rgba(168,85,247,0.25)]',
+        btnClass: 'btn-highroller text-white',
+        symbols: ['🍇', '🔔', '💎', '7️⃣', '⚡2x', '🔥3x', '👑5x'],
+      },
+      frenzy: {
+        name: 'Bonus Frenzy Mode',
+        bets: [1.00, 2.50, 5.00, 10.00, 20.00],
+        desc: '🎰 2+ Scatters = Mystery Vault + 5 Free Spins',
+        badge: 'FREE SPINS',
+        bannerClass: 'bg-emerald-500/15 border-emerald-500/35 text-emerald-200',
+        cabinetBorder: 'border-emerald-500/50 shadow-[0_0_35px_rgba(16,185,129,0.22)]',
+        btnClass: 'btn-frenzy text-slate-950',
+        symbols: ['🍒', '🍋', '🍀', '🔔', '💎', '7️⃣', '🎰', '🎰'],
+      }
+    };
+
+    // Base payouts for 3-of-a-kind
+    const PAYOUT_TABLE = {
+      '7️⃣': 25,
+      '💎': 15,
+      '🔔': 10,
+      '🍀': 6,
+      '🍇': 4,
+      '🍋': 3,
+      '🍒': 3,
+      '⚡2x': 12,
+      '🔥3x': 18,
+      '👑5x': 30,
+      '🎰': 5
+    };
+
+    // 5 Paylines across 3x3 grid [col0Row, col1Row, col2Row]
+    const PAYLINES = [
+      { coords: [1, 1, 1], color: '#fbbf24', y1: 120, y2: 120 }, // Middle row
+      { coords: [0, 0, 0], color: '#38bdf8', y1: 40,  y2: 40  }, // Top row
+      { coords: [2, 2, 2], color: '#34d399', y1: 200, y2: 200 }, // Bottom row
+      { coords: [0, 1, 2], color: '#e879f9', y1: 40,  y2: 200 }, // Diagonal TL-BR
+      { coords: [2, 1, 0], color: '#fb7185', y1: 200, y2: 40  }  // Diagonal BL-TR
+    ];
+
+    /**
+     * 3. WEB AUDIO API SYNTHESIZER (Zero external audio dependencies)
+     */
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', duration = 0.1, vol = 0.08, delay = 0) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignore audio errors on restricted autoplay contexts
+      }
+    }
+
+    function playSpinSound() {
+      playTone(240, 'triangle', 0.08, 0.07, 0);
+      playTone(320, 'triangle', 0.08, 0.07, 0.06);
+    }
+
+    function playReelStopSound(colIndex) {
+      playTone(150 + colIndex * 45, 'sine', 0.11, 0.1, 0);
+    }
+
+    function playWinSound(big = false) {
+      const notes = big ? [523.25, 659.25, 783.99, 1046.50, 1318.5] : [440, 554.37, 659.25];
+      notes.forEach((n, idx) => {
+        playTone(n, 'triangle', 0.22, 0.1, idx * 0.08);
+      });
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('sound-icon-on').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('sound-icon-off').classList.toggle('hidden', state.soundEnabled);
+      if (state.soundEnabled) playTone(600, 'sine', 0.08, 0.06);
+    }
+
+    /**
+     * 4. UI & NAVIGATION HELPERS
+     */
+    function formatUSD(amount) {
+      return '$' + Number(amount).toFixed(2);
+    }
+
+    function updateBalancesUI() {
+      document.getElementById('balance-display').textContent = formatUSD(state.playBalance);
+      document.getElementById('withdrawable-display').textContent = formatUSD(state.withdrawableBalance);
+      document.getElementById('wallet-withdrawable-big').textContent = formatUSD(state.withdrawableBalance);
+      document.getElementById('wallet-total-balance').textContent = formatUSD(state.playBalance);
+    }
+
+    function switchTab(tab) {
+      const slotsView = document.getElementById('view-slots');
+      const walletView = document.getElementById('view-wallet');
+      const navSlots = document.getElementById('nav-slots');
+      const navWallet = document.getElementById('nav-wallet');
+
+      if (tab === 'slots') {
+        slotsView.classList.remove('hidden');
+        walletView.classList.add('hidden');
+        navSlots.classList.add('text-amber-400');
+        navSlots.classList.remove('text-slate-400');
+        navWallet.classList.add('text-slate-400');
+        navWallet.classList.remove('text-emerald-400');
+      } else {
+        slotsView.classList.add('hidden');
+        walletView.classList.remove('hidden');
+        navWallet.classList.add('text-emerald-400');
+        navWallet.classList.remove('text-slate-400');
+        navSlots.classList.add('text-slate-400');
+        navSlots.classList.remove('text-amber-400');
+        renderTransactionHistory();
+      }
+      playTone(420, 'sine', 0.06, 0.05);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      playTone(500, 'sine', 0.07, 0.06);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function addDemoFunds() {
+      state.playBalance += 50.00;
+      updateBalancesUI();
+      playWinSound(false);
+      setWinMessage('✨ Added <span class="text-amber-400 font-bold">$50.00</span> demo play credits!');
+    }
+
+    /**
+     * 5. MODE SWITCHING & BET CONTROLS
+     */
+    function setGameMode(newMode) {
+      if (state.isSpinning) return;
+      state.mode = newMode;
+      state.betIndex = 0;
+
+      const cfg = MODES[newMode];
+
+      // Update Mode Tab Styling
+      ['classic', 'highroller', 'frenzy'].forEach(m => {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        if (m === newMode) {
+          if (m === 'classic') {
+            btn.className = 'mode-tab py-2 px-1.5 rounded-xl text-center transition-all duration-200 bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 font-bold shadow-md';
+          } else if (m === 'highroller') {
+            btn.className = 'mode-tab py-2 px-1.5 rounded-xl text-center transition-all duration-200 bg-gradient-to-b from-purple-400 to-purple-600 text-white font-bold shadow-md';
+          } else {
+            btn.className = 'mode-tab py-2 px-1.5 rounded-xl text-center transition-all duration-200 bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 font-bold shadow-md';
+          }
+        } else {
+          btn.className = 'mode-tab py-2 px-1.5 rounded-xl text-center transition-all duration-200 text-slate-300 hover:bg-white/5';
+        }
+      });
+
+      // Update Banner & Cabinet Theme
+      const banner = document.getElementById('mode-banner');
+      banner.className = `mt-2 px-3 py-1.5 rounded-xl border flex items-center justify-between text-xs ${cfg.bannerClass}`;
+      document.getElementById('mode-desc').textContent = cfg.desc;
+      document.getElementById('mode-badge').textContent = cfg.badge;
+
+      const cabinet = document.getElementById('slot-cabinet');
+      cabinet.className = `relative rounded-3xl p-2.5 bg-gradient-to-b from-slate-800 via-casino-card to-slate-900 border-2 transition-all duration-300 ${cfg.cabinetBorder}`;
+
+      const spinBtn = document.getElementById('spin-btn');
+      spinBtn.className = `w-full h-14 rounded-2xl font-display font-black text-lg tracking-widest uppercase flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed ${cfg.btnClass}`;
+
+      clearPaylines();
+      updateBetUI();
+      playTone(480, 'triangle', 0.08, 0.06);
+    }
+
+    function getCurrentBet() {
+      const bets = MODES[state.mode].bets;
+      return bets[state.betIndex] || bets[0];
+    }
+
+    function updateBetUI() {
+      document.getElementById('bet-display').textContent = formatUSD(getCurrentBet());
+    }
+
+    function changeBet(delta) {
+      if (state.isSpinning || state.freeSpins > 0) return;
+      const bets = MODES[state.mode].bets;
+      state.betIndex = Math.max(0, Math.min(bets.length - 1, state.betIndex + delta));
+      updateBetUI();
+      playTone(350 + state.betIndex * 40, 'sine', 0.05, 0.05);
+    }
+
+    function setMaxBet() {
+      if (state.isSpinning || state.freeSpins > 0) return;
+      const bets = MODES[state.mode].bets;
+      state.betIndex = bets.length - 1;
+      updateBetUI();
+      playTone(620, 'triangle', 0.08, 0.07);
+    }
+
+    /**
+     * 6. CORE SLOT MACHINE SPIN & PAYLINE ENGINE
+     */
+    function setWinMessage(html) {
+      document.getElementById('win-message').innerHTML = html;
+    }
+
+    function clearPaylines() {
+      document.getElementById('payline-svg').innerHTML = '';
+      document.querySelectorAll('.reel-cell').forEach(cell => {
+        cell.classList.remove('symbol-win', 'ring-2', 'ring-amber-400', 'bg-amber-500/20');
+      });
+    }
+
+    function renderSymbolCell(col, row, symbol) {
+      const cell = document.getElementById(`cell-${col}-${row}`);
+      if (symbol.includes('x')) {
+        // Styled Multiplier Badge for High-Roller Mode
+        cell.innerHTML = `<span class="px-2 py-1 rounded-lg bg-gradient-to-br from-fuchsia-500 to-purple-700 text-white font-display font-black text-base sm:text-lg border border-amber-300 shadow-md">${symbol}</span>`;
+      } else {
+        cell.textContent = symbol;
+      }
+    }
+
+    function handleSpin() {
+      if (state.isSpinning) return;
+
+      const bet = getCurrentBet();
+      const usingFreeSpin = state.freeSpins > 0;
+
+      if (!usingFreeSpin && state.playBalance < bet) {
+        setWinMessage('<span class="text-rose-400 font-bold">Insufficient play balance! Tap +TopUp above.</span>');
+        playTone(160, 'sawtooth', 0.18, 0.08);
+        return;
+      }
+
+      // Deduct bet or consume free spin
+      if (usingFreeSpin) {
+        state.freeSpins--;
+        updateFreeSpinsUI();
+      } else {
+        state.playBalance -= bet;
+      }
+      updateBalancesUI();
+
+      state.isSpinning = true;
+      clearPaylines();
+      playSpinSound();
+
+      const spinBtn = document.getElementById('spin-btn');
+      spinBtn.disabled = true;
+      document.getElementById('spin-btn-text').textContent = 'SPINNING...';
+      setWinMessage('<span class="text-slate-400">Good luck! Reels in motion...</span>');
+
+      // Generate target outcome grid [col][row]
+      const pool = MODES[state.mode].symbols;
+      const finalGrid = [[], [], []];
+      for (let c = 0; c < 3; c++) {
+        for (let r = 0; r < 3; r++) {
+          finalGrid[c][r] = pool[Math.floor(Math.random() * pool.length)];
+        }
+      }
+
+      // Start spinning animations on all 3 columns
+      const intervals = [];
+      for (let c = 0; c < 3; c++) {
+        for (let r = 0; r < 3; r++) {
+          document.getElementById(`cell-${c}-${r}`).classList.add('reel-spinning');
+        }
+        intervals[c] = setInterval(() => {
+          for (let r = 0; r < 3; r++) {
+            const randSym = pool[Math.floor(Math.random() * pool.length)];
+            renderSymbolCell(c, r, randSym);
+          }
+        }, 75);
+      }
+
+      // Staggered Reel Stops (Col 0 -> 550ms, Col 1 -> 900ms, Col 2 -> 1250ms)
+      [0, 1, 2].forEach(col => {
+        setTimeout(() => {
+          clearInterval(intervals[col]);
+          for (let r = 0; r < 3; r++) {
+            const cell = document.getElementById(`cell-${col}-${r}`);
+            cell.classList.remove('reel-spinning');
+            renderSymbolCell(col, r, finalGrid[col][r]);
+          }
+          playReelStopSound(col);
+
+          // Evaluate when last reel stops
+          if (col === 2) {
+            evaluateSpinOutcome(finalGrid, bet, usingFreeSpin);
+            state.isSpinning = false;
+            spinBtn.disabled = false;
+            document.getElementById('spin-btn-text').textContent = state.freeSpins > 0 ? 'FREE SPIN' : 'SPIN';
+          }
+        }, 550 + col * 350);
+      });
+    }
+
+    function evaluateSpinOutcome(grid, bet, isFreeSpin) {
+      let totalWin = 0;
+      const winningLines = [];
+      const winningCells = new Set();
+
+      // Calculate High-Roller Multiplier Boost if any multiplier symbol lands
+      let boardMultiplier = 1;
+      if (state.mode === 'highroller') {
+        for (let c = 0; c < 3; c++) {
+          for (let r = 0; r < 3; r++) {
+            const sym = grid[c][r];
+            if (sym === '⚡2x') boardMultiplier = Math.max(boardMultiplier, 2);
+            if (sym === '🔥3x') boardMultiplier = Math.max(boardMultiplier, 3);
+            if (sym === '👑5x') boardMultiplier = Math.max(boardMultiplier, 5);
+          }
+        }
+      }
+
+      // Check all 5 Paylines
+      PAYLINES.forEach((line, idx) => {
+        const s0 = grid[0][line.coords[0]];
+        const s1 = grid[1][line.coords[1]];
+        const s2 = grid[2][line.coords[2]];
+
+        // Helper: treat multiplier badges as wilds in High-Roller mode
+        const isWild = (s) => s.includes('x');
+        const baseSymbols = [s0, s1, s2].filter(s => !isWild(s));
+
+        let matchedSymbol = null;
+        if (baseSymbols.length === 0) {
+          // 3 multipliers on a line
+          matchedSymbol = s0;
+        } else if (baseSymbols.every(s => s === baseSymbols[0])) {
+          matchedSymbol = baseSymbols[0];
+        }
+
+        if (matchedSymbol) {
+          const lineMult = PAYOUT_TABLE[matchedSymbol] || 3;
+          const lineWin = (bet / 5) * lineMult * boardMultiplier * (isFreeSpin ? 2 : 1);
+          totalWin += lineWin;
+          winningLines.push(line);
+          winningCells.add(`0-${line.coords[0]}`);
+          winningCells.add(`1-${line.coords[1]}`);
+          winningCells.add(`2-${line.coords[2]}`);
+        }
+      });
+
+      // Check Bonus Frenzy Scatters (🎰)
+      let scatterCount = 0;
+      if (state.mode === 'frenzy') {
+        for (let c = 0; c < 3; c++) {
+          for (let r = 0; r < 3; r++) {
+            if (grid[c][r] === '🎰') {
+              scatterCount++;
+              winningCells.add(`${c}-${r}`);
+            }
+          }
+        }
+      }
+
+      // Draw Paylines & Animate Winning Cells
+      drawWinningPaylines(winningLines);
+      winningCells.forEach(key => {
+        const cell = document.getElementById(`cell-${key}`);
+        if (cell) {
+          cell.classList.add('symbol-win', 'ring-2', 'ring-amber-400', 'bg-amber-500/20');
+        }
+      });
+
+      // Credit Winnings to both Play Balance & Withdrawable Balance
+      if (totalWin > 0) {
+        state.playBalance += totalWin;
+        state.withdrawableBalance += totalWin;
+        updateBalancesUI();
+        playWinSound(totalWin >= bet * 5);
+
+        const boostTag = boardMultiplier > 1 ? ` (${boardMultiplier}x BOOST!)` : (isFreeSpin ? ' (2x FREE SPIN!)' : '');
+        setWinMessage(`🎉 <span class="text-emerald-400 font-extrabold">WIN ${formatUSD(totalWin)}</span>${boostTag} • Added to Cashout!`);
+      } else {
+        setWinMessage('No line hit — try again or switch modes!');
+      }
+
+      // Trigger Bonus Frenzy Pick Modal if 2+ Scatters landed
+      if (scatterCount >= 2 && !isFreeSpin) {
+        setTimeout(() => {
+          openBonusModal();
+        }, 550);
+      }
+    }
+
+    function drawWinningPaylines(lines) {
+      const svg = document.getElementById('payline-svg');
+      svg.innerHTML = lines.map(l => `
+        <line x1="25" y1="${l.y1}" x2="275" y2="${l.y2}"
+              stroke="${l.color}" stroke-width="5" stroke-linecap="round"
+              class="payline-stroke" opacity="0.85" />
+      `).join('');
+    }
+
+    /**
+     * 7. BONUS FRENZY MINI-GAME MODAL
+     */
+    function openBonusModal() {
+      playWinSound(true);
+      document.getElementById('bonus-result-box').classList.add('hidden');
+      document.querySelectorAll('.vault-btn').forEach((btn, idx) => {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'ring-4', 'ring-white');
+        btn.innerHTML = `<span>🎁</span><span class="text-[10px] mt-1">VAULT ${idx + 1}</span>`;
+      });
+      openModal('bonus-modal');
+    }
+
+    function pickBonusVault(pickedIdx) {
+      const prizes = [5, 10, 15];
+      // Shuffle prizes
+      prizes.sort(() => Math.random() - 0.5);
+      const instantPrize = prizes[pickedIdx] * getCurrentBet();
+
+      document.querySelectorAll('.vault-btn').forEach((btn, idx) => {
+        btn.disabled = true;
+        const val = prizes[idx] * getCurrentBet();
+        btn.innerHTML = `<span class="text-base">${formatUSD(val)}</span><span class="text-[9px]">${idx === pickedIdx ? 'YOUR PICK' : 'VAULT'}</span>`;
+        if (idx === pickedIdx) {
+          btn.classList.add('ring-4', 'ring-white');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      state.playBalance += instantPrize;
+      state.withdrawableBalance += instantPrize;
+      state.freeSpins += 5;
+      updateBalancesUI();
+      updateFreeSpinsUI();
+      playWinSound(true);
+
+      document.getElementById('bonus-result-text').innerHTML =
+        `You won <span class="text-emerald-400 text-base">${formatUSD(instantPrize)}</span> instant cash + <span class="text-white">5 Free Spins</span>!`;
+      document.getElementById('bonus-result-box').classList.remove('hidden');
+    }
+
+    function closeBonusModal() {
+      closeModal('bonus-modal');
+      document.getElementById('spin-btn-text').textContent = 'FREE SPIN';
+    }
+
+    function updateFreeSpinsUI() {
+      const pill = document.getElementById('freespins-pill');
+      const countEl = document.getElementById('freespins-count');
+      if (state.freeSpins > 0) {
+        pill.classList.remove('hidden');
+        countEl.textContent = state.freeSpins;
+      } else {
+        pill.classList.add('hidden');
+      }
+    }
+
+    /**
+     * 8. CASHOUT & WALLET FLOWS (PAYPAL / CASH APP / VENMO)
+     */
+    const PROVIDER_CONFIG = {
+      paypal: {
+        name: 'PayPal',
+        label: 'PayPal Email Address',
+        placeholder: 'player@example.com',
+        inputType: 'email',
+        borderClass: 'border-2 border-[#0070BA] bg-[#003087]/25'
+      },
+      cashapp: {
+        name: 'Cash App',
+        label: 'Cash App $Cashtag',
+        placeholder: '$YourCashtag',
+        inputType: 'text',
+        borderClass: 'border-2 border-[#00D632] bg-[#00D632]/15'
+      },
+      venmo: {
+        name: 'Venmo',
+        label: 'Venmo @Username',
+        placeholder: '@YourVenmoHandle',
+        inputType: 'text',
+        borderClass: 'border-2 border-[#008CFF] bg-[#008CFF]/20'
+      }
+    };
+
+    function selectProvider(providerKey) {
+      state.selectedProvider = providerKey;
+      const cfg = PROVIDER_CONFIG[providerKey];
+
+      ['paypal', 'cashapp', 'venmo'].forEach(key => {
+        const card = document.getElementById(`provider-${key}`);
+        if (key === providerKey) {
+          card.className = `provider-card p-2.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition active:scale-95 ${PROVIDER_CONFIG[key].borderClass}`;
+        } else {
+          card.className = 'provider-card p-2.5 rounded-2xl border border-white/10 bg-casino-card flex flex-col items-center justify-center gap-1.5 transition active:scale-95 hover:border-white/25';
+        }
+      });
+
+      const handleInput = document.getElementById('payout-handle');
+      document.getElementById('handle-label').textContent = cfg.label;
+      handleInput.type = cfg.inputType;
+      handleInput.placeholder = cfg.placeholder;
+      handleInput.value = '';
+      hideCashoutFeedback();
+      playTone(520, 'sine', 0.06, 0.05);
+    }
+
+    function setQuickAmount(amt) {
+      document.getElementById('payout-amount').value = amt.toFixed(2);
+      playTone(460, 'sine', 0.05, 0.05);
+    }
+
+    function fillMaxCashout() {
+      document.getElementById('payout-amount').value = state.withdrawableBalance.toFixed(2);
+    }
+
+    function transferPlayToWithdrawable() {
+      // Demo helper so developers/testers can easily test cashouts
+      if (state.playBalance >= 20) {
+        state.playBalance -= 20;
+        state.withdrawableBalance += 20;
+        updateBalancesUI();
+        playWinSound(false);
+        showCashoutFeedback('Transferred $20.00 simulated winnings to Withdrawable Balance.', 'success');
+      } else {
+        showCashoutFeedback('Need at least $20.00 Play Balance to convert.', 'error');
+      }
+    }
+
+    function showCashoutFeedback(msg, type) {
+      const box = document.getElementById('cashout-feedback');
+      box.classList.remove('hidden', 'bg-rose-500/20', 'text-rose-300', 'border-rose-500/30', 'bg-emerald-500/20', 'text-emerald-300', 'border-emerald-500/30');
+      if (type === 'error') {
+        box.classList.add('bg-rose-500/20', 'text-rose-300', 'border', 'border-rose-500/30');
+      } else {
+        box.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border', 'border-emerald-500/30');
+      }
+      box.textContent = msg;
+    }
+
+    function hideCashoutFeedback() {
+      document.getElementById('cashout-feedback').classList.add('hidden');
+    }
+
+    function submitCashout(e) {
+      e.preventDefault();
+      hideCashoutFeedback();
+
+      const handle = document.getElementById('payout-handle').value.trim();
+      const amount = parseFloat(document.getElementById('payout-amount').value);
+      const provider = PROVIDER_CONFIG[state.selectedProvider];
+
+      // Validation
+      if (!handle) {
+        showCashoutFeedback(`Please enter a valid ${provider.label}.`, 'error');
+        return;
+      }
+      if (state.selectedProvider === 'cashapp' && !handle.startsWith('$')) {
+        showCashoutFeedback('Cash App $Cashtag must start with "$" (e.g., $LuckyPlayer).', 'error');
+        return;
+      }
+      if (state.selectedProvider === 'venmo' && !handle.startsWith('@')) {
+        showCashoutFeedback('Venmo username must start with "@" (e.g., @LuckyPlayer).', 'error');
+        return;
+      }
+      if (isNaN(amount) || amount < 10) {
+        showCashoutFeedback('Minimum simulated cashout amount is $10.00.', 'error');
+        return;
+      }
+      if (amount > state.withdrawableBalance) {
+        showCashoutFeedback(`Insufficient withdrawable balance (${formatUSD(state.withdrawableBalance)} available).`, 'error');
+        return;
+      }
+
+      // Simulate Processing State
+      const submitBtn = document.getElementById('cashout-submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = `Processing ${provider.name} Payout...`;
+
+      setTimeout(() => {
+        state.withdrawableBalance -= amount;
+        state.playBalance = Math.max(0, state.playBalance - amount);
+        updateBalancesUI();
+
+        const txId = 'TX-' + Math.floor(1000 + Math.random() * 9000);
+        state.transactions.unshift({
+          id: txId,
+          provider: provider.name,
+          handle: handle,
+          amount: amount,
+          status: 'Simulated Sent',
+          date: 'Just now'
+        });
+
+        renderTransactionHistory();
+        playWinSound(true);
+        showCashoutFeedback(`✓ Simulated ${formatUSD(amount)} payout queued to ${provider.name} (${handle})! Ref: ${txId}`, 'success');
+
+        document.getElementById('payout-amount').value = '';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Request Simulated Payout';
+      }, 900);
+    }
+
+    function renderTransactionHistory() {
+      const container = document.getElementById('tx-history-list');
+      if (state.transactions.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">No simulated cashouts yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.transactions.map(tx => {
+        let badgeColor = 'bg-sky-500/20 text-sky-300';
+        if (tx.provider === 'Cash App') badgeColor = 'bg-emerald-500/20 text-emerald-300';
+        if (tx.provider === 'Venmo') badgeColor = 'bg-blue-500/20 text-blue-300';
+
+        return `
+          <div class="bg-casino-card border border-white/10 rounded-xl p-2.5 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${badgeColor}">${tx.provider}</span>
+                <span class="text-xs font-semibold text-white truncate max-w-[140px]">${tx.handle}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-1">${tx.id} • ${tx.date}</div>
+            </div>
+            <div class="text-right">
+              <div class="font-display font-bold text-sm text-emerald-400">-${formatUSD(tx.amount)}</div>
+              <div class="text-[10px] text-slate-300 font-medium">${tx.status}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Initialize UI on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateBalancesUI();
+      setGameMode('classic');
+      renderTransactionHistory();
+    });
+  </script>
+</body>
+</html>
